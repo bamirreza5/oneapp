@@ -1,0 +1,41 @@
+name: Build Neon Harbor APK
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Prepare Android build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git zip unzip patch autoconf automake \
+            autopoint gettext libtool libltdl-dev pkg-config cmake ninja-build tcl \
+            libffi-dev libssl-dev zlib1g-dev libncurses-dev
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --install \
+            "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
+          unzip -q neon_harbor_android_source.zip
+
+      - name: Build APK
+        working-directory: neon_harbor_android
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          export PIP_INDEX_URL=https://pypi.org/simple
+          python -m pip install -r android-build-requirements.txt
+          bash build_android.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: neon-harbor-apk
+          path: neon_harbor_android/android-build/bin/neon_harbor_android.apk
+          if-no-files-found: error
