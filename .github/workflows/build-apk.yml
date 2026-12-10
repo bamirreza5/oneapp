@@ -22,7 +22,7 @@ jobs:
             libffi-dev libssl-dev zlib1g-dev libncurses-dev
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --install \
             "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
-          unzip -q neon_harbor_android_source.zip
+          unzip -q neon_harbor_android_source_v2.zip
 
       - name: Build APK
         working-directory: neon_harbor_android
